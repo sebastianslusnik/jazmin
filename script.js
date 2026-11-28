@@ -20,6 +20,6 @@ function open() {
     document.getElementById("open3").style.opacity = "0";
     }, 1700);
   setTimeout(() => {
-    window.location.href = "https://example.com";
+    window.location.href = "./info/index.html";
     }, 2200);
 };
