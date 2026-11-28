@@ -226,17 +226,18 @@ h1 {
   top: 30px;
   left: 50%;
   transform: translate(-50%, 0);
+width: max-content;
 }
 
 h2 {
   font-family: "Merriweather";
   color: #f0958a;
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 100;
   position: absolute;
   top: 600px;
   left: 50%;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0);width: max-content;
 }
 
 h3 {
@@ -248,7 +249,7 @@ h3 {
   position: absolute;
   top: 520px;
   left: 50%;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0);width: max-content;
 }
 
 h3 span {
