@@ -1,4 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Updock&display=swap');
+:root {
+    --bg: #f6f0e5;
+    --paper: #fffcf5;
+    --ink: #393b32;
+    --muted: #74685e;
+    --accent: #80565e;
+    --sage: #53634e;
+    --line: #d8cbb5;
+    --gold: #b49a69;
+    --wash: #eee4d6;
+    --shadow: 0 8px 28px #68513a12;
+    --botanical: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22200%22%20viewBox%3D%220%200%20180%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23879477%22%20stroke-width%3D%221.2%22%20opacity%3D%22.65%22%3E%3Cpath%20d%3D%22M35%20172Q85%20115%2048%2050M65%20122Q105%20100%20122%2049M143%20190Q119%20145%20151%20115%22%2F%3E%3Cg%20fill%3D%22%23a5b095%22%3E%3Cpath%20d%3D%22M57%20135Q25%20131%2027%20109Q53%20110%2057%20135M69%20111Q91%2080%20105%2092Q98%20111%2069%20111M57%2083Q30%2080%2032%2065Q51%2065%2057%2083M112%2069Q88%2061%2091%2045Q110%2048%20112%2069M135%20158Q108%20153%20109%20137Q130%20137%20135%20158M140%20145Q166%20141%20168%20125Q149%20125%20140%20145%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d6a5a9%22%20stroke%3D%22%23b8838d%22%20stroke-width%3D%22.7%22%20opacity%3D%22.8%22%3E%3Cpath%20d%3D%22M48%2054C23%2048%2030%2030%2043%2037C39%2016%2059%2018%2058%2036C76%2023%2086%2043%2066%2048C76%2065%2056%2072%2048%2054Z%22%2F%3E%3Cpath%20d%3D%22M122%2053C101%2047%20104%2032%20116%2036C112%2019%20131%2018%20131%2035C148%2026%20154%2043%20137%2049C142%2063%20126%2066%20122%2053Z%22%2F%3E%3Cpath%20d%3D%22M151%20119C136%20113%20139%20102%20148%20105C146%2091%20160%2092%20160%20104C174%2098%20178%20111%20164%20115C169%20127%20155%20130%20151%20119Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23b49a69%22%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2245%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2245%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22156%22%20cy%3D%22112%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    --serif: "Cormorant Garamond", Georgia, serif;}
 
 body {
   margin: 0;
@@ -8,7 +21,17 @@ body {
   background: #f6f0e5;
   overflow: hidden
 }
+body:before {
+    content: "";
+    position: absolute;
+    inset: 0px;
 
+    pointer-events: none;
+    z-index: -1;
+    background:
+        var(--botanical) right -25px top 0px/245px 200px no-repeat,
+        var(--botanical) left -45px bottom 0px/235px 200px no-repeat
+}
 /* wings */
 
 .wing {
@@ -160,7 +183,7 @@ body {
 
 #envelope {
   background: white;
-  margin: 300px auto;
+  margin: auto;
   height: 200px;
   position: relative;
   width: 320px;
@@ -222,11 +245,12 @@ h1 {
   color: #f0958a;
   font-size: 90px;
   font-weight: 100;
-  position: absolute;
-  top: 30px;
+  position: relative;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, 0);
 width: max-content;
+margin-top: 0;
 }
 
 h2 {
@@ -234,10 +258,10 @@ h2 {
   color: #f0958a;
   font-size: 28px;
   font-weight: 100;
-  position: absolute;
-  top: 600px;
+  position: relative;
+  top: 50%;
   left: 50%;
-  transform: translate(-50%, 0);width: max-content;
+  transform: translate(-50%, 0);width: max-content;margin-top: 200px;
 }
 
 h3 {
@@ -246,8 +270,8 @@ h3 {
   color: #f0958a;
   font-size: 20px;
   font-weight: 100;
-  position: absolute;
-  top: 520px;
+  position: relative;
+  top: 50%;
   left: 50%;
   transform: translate(-50%, 0);width: max-content;
 }
@@ -264,4 +288,10 @@ h3 span {
 }
 #arrow {
   width: 100px;
+}
+#content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
