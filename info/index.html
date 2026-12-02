@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
+
   <head>
     <link rel="stylesheet" href="./style.css">
     <title>Török Jázmin & Dudás Dávid</title>
@@ -9,6 +10,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 </head>
 <body>
   <main class="wrap">
@@ -230,48 +232,196 @@
           </dl>
         </article-->
         <article class="card wide">
-          <form action="/action_page.php">
-          <h2>
-            Kérünk, jelezd nekünk hogy...
-          </h2>
-          <dl>
-            <dt>
-              részt tudsz-e venni a vacsorán
-            </dt>
-            <input type="radio" id="html" name="fav_language" value="HTML">
-  <label for="html">IGEN</label>
-  <input type="radio" id="css" name="fav_language" value="CSS">
-  <label for="css">NEM</label>
-            <dd>
-              Legkésőbb az esküvő időpontja előtt 2 hónappal jelezd a résztvételed.
-            </dd>
-            <dt>
-              Teljes név
-            </dt>
-            <input type="text" id="name" name="neved"/>
-            <dd>
-            </dd>
-            <dt>
-              Hányan érkeztek
-            </dt>
-            <input type="number" id="many" name="hanyan"/>
-            <dd>
-            </dd>
-            <dt>
-              Kivel érkezel
-            </dt>
-            <input type="text" id="names" name="nevek"/>
-            <dd>
-            </dd>
-            <dt>
-              Van bárkinek ételallergiája?
-            </dt>
-            <input type="text" id="aller" name="aller"/>
-            <dd>
-            </dd>
-          </dl>
-            </form>
-        </article>
+    <h2>Kérünk, jelezd nekünk hogy...</h2>
+
+<form id="rsvpForm">
+
+    <h3>Részt tudsz-e venni a vacsorán?</h3>
+
+    <div class="choice-group">
+
+    <input type="radio" id="igen" name="resztvesz" value="IGEN">
+    <label for="igen" class="choice-btn yes-btn">
+        ❤️ Igen, ott leszek
+    </label>
+
+    <input type="radio" id="nem" name="resztvesz" value="NEM">
+    <label for="nem" class="choice-btn no-btn">
+        💔 Sajnos nem tudok menni
+    </label>
+
+</div>
+
+    <div id="alwaysVisible" class="hidden">
+
+        <label for="name">Teljes név</label>
+        <input type="text" id="name" required>
+
+    </div>
+
+    <div id="yesFields" class="hidden">
+
+        <label for="many">Hányan érkeztek</label>
+        <input type="number" id="many">
+
+        <label for="names">Kivel érkezel</label>
+        <input type="text" id="names">
+
+        <label for="aller">Van bárkinek ételallergiája?</label>
+        <input type="text" id="aller">
+
+    </div>
+
+    <button type="submit">KÜLDÉS</button>
+
+    <p id="status"></p>
+
+</form>
+
+    <p id="status"></p>
+<script>
+  
+  const igenLabel = document.querySelector('label[for="igen"]');
+
+igenLabel.addEventListener('click', () => {
+
+    confetti({
+    particleCount: 150,
+    spread: 100,
+    colors: ['#ff4d6d','#ff758f','#ff8fa3','#ffc2d1'],
+        origin: {
+            x: 0.35,
+            y: 0.5
+        }
+    });
+
+});
+  const submitButton = document.querySelector('button[type="submit"]');
+const igenRadio = document.getElementById('igen');
+const nemRadio = document.getElementById('nem');
+
+const alwaysVisible = document.getElementById('alwaysVisible');
+const yesFields = document.getElementById('yesFields');
+
+function updateFormVisibility() {
+
+    const nameField = document.getElementById('name');
+    const manyField = document.getElementById('many');
+    const namesField = document.getElementById('names');
+    const allerField = document.getElementById('aller');
+
+    if (igenRadio.checked) {
+
+        alwaysVisible.style.display = 'block';
+        yesFields.style.display = 'block';
+        submitButton.style.display = 'inline-block';
+
+        nameField.required = true;
+        manyField.required = true;
+        namesField.required = true;
+        allerField.required = true;
+
+    }
+    else if (nemRadio.checked) {
+
+        alwaysVisible.style.display = 'block';
+        yesFields.style.display = 'none';
+        submitButton.style.display = 'inline-block';
+
+        nameField.required = true;
+        manyField.required = false;
+        namesField.required = false;
+        allerField.required = false;
+
+    }
+    else {
+
+        alwaysVisible.style.display = 'none';
+        yesFields.style.display = 'none';
+        submitButton.style.display = 'none';
+
+        nameField.required = false;
+        manyField.required = false;
+        namesField.required = false;
+        allerField.required = false;
+    }
+}
+
+igenRadio.addEventListener('change', updateFormVisibility);
+nemRadio.addEventListener('change', updateFormVisibility);
+
+updateFormVisibility();
+const BIN_ID = "69844befae596e708f12c39b";
+const MASTER_KEY = "$2a$10$LitFnKme7gkjI/1sQi1GZOqoCXWxUPTCLAKFCjRfR5WccGOzO/hx6";
+
+document.getElementById("rsvpForm").addEventListener("submit", async function(e) {
+
+    // Ne fusson le az alap submit
+    e.preventDefault();
+
+    const status = document.getElementById("status");
+
+    try {
+
+        // 1. Aktuális tartalom lekérése
+        const getResponse = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+            method: "GET",
+            headers: {
+                "X-Master-Key": MASTER_KEY
+            }
+        });
+
+        const currentData = await getResponse.json();
+
+        let records = currentData.record || [];
+
+        // 2. Új rekord összeállítása
+        const newRecord = {
+            id: Date.now(),
+            name: document.getElementById("name").value,
+            number: document.getElementById("many").value,
+            who: document.getElementById("names").value,
+            allergia: document.getElementById("aller").value,
+            vacsora: document.querySelector('input[name="resztvesz"]:checked')?.value || ""
+        };
+
+        records.push(newRecord);
+
+        // 3. Bin frissítése
+        const updateResponse = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Master-Key": MASTER_KEY
+            },
+            body: JSON.stringify(records)
+        });
+
+        if (!updateResponse.ok) {
+            throw new Error("Mentési hiba");
+        }
+
+        // 4. Siker üzenet
+        status.style.color = "green";
+        status.textContent = "Köszönjük! Az adatok sikeresen mentésre kerültek.";
+
+        // 5. Form ürítése
+        document.getElementById("rsvpForm").reset();
+
+    }
+    catch(err) {
+
+        console.error(err);
+
+        status.style.color = "red";
+        status.textContent = "Hiba történt a mentés során.";
+
+    }
+
+});
+
+</script>
+</article>
       </div>
     </section>
     <section aria-labelledby="tab-persona" class="panel" hidden="" id="persona" role="tabpanel">
@@ -2078,5 +2228,7 @@ var x = setInterval(function() {
     <script  src="./script.js"></script>
 
   </body>
+  
+
   
 </html>

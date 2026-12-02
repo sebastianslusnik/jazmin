@@ -1,6 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Updock&display=swap');
 
 :root {
+    --bg: #242522;
+    --paper: #30312d;
+    --ink: #eee5da;
+    --muted: #c0b4a6;
+    --accent: #dfa7ad;
+    --sage: #b5c5a9;
+    --line: #505049;
+    --shadow: none;
+}
+.OLD {
     --bg: #f3eee7;
     --paper: #fffaf4;
     --ink: #403b35;
@@ -747,16 +757,16 @@ dialog input {
 
 /* V7 — The Regency garden edition */
 :root {
-    --bg: #f6f0e5;
-    --paper: #fffcf5;
-    --ink: #393b32;
-    --muted: #74685e;
-    --accent: #80565e;
-    --sage: #53634e;
-    --line: #d8cbb5;
-    --gold: #b49a69;
-    --wash: #eee4d6;
-    --shadow: 0 8px 28px #68513a12;
+    --bg: #252c26;
+    --paper: #30392f;
+    --ink: #f1e8d9;
+    --muted: #d0c4b3;
+    --accent: #e2b8bd;
+    --sage: #b9c9aa;
+    --line: #59634f;
+    --gold: #c8ae7d;
+    --wash: #394438;
+    --shadow: 0 8px 28px #0002;
     --botanical: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22200%22%20viewBox%3D%220%200%20180%20200%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23879477%22%20stroke-width%3D%221.2%22%20opacity%3D%22.65%22%3E%3Cpath%20d%3D%22M35%20172Q85%20115%2048%2050M65%20122Q105%20100%20122%2049M143%20190Q119%20145%20151%20115%22%2F%3E%3Cg%20fill%3D%22%23a5b095%22%3E%3Cpath%20d%3D%22M57%20135Q25%20131%2027%20109Q53%20110%2057%20135M69%20111Q91%2080%20105%2092Q98%20111%2069%20111M57%2083Q30%2080%2032%2065Q51%2065%2057%2083M112%2069Q88%2061%2091%2045Q110%2048%20112%2069M135%20158Q108%20153%20109%20137Q130%20137%20135%20158M140%20145Q166%20141%20168%20125Q149%20125%20140%20145%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23d6a5a9%22%20stroke%3D%22%23b8838d%22%20stroke-width%3D%22.7%22%20opacity%3D%22.8%22%3E%3Cpath%20d%3D%22M48%2054C23%2048%2030%2030%2043%2037C39%2016%2059%2018%2058%2036C76%2023%2086%2043%2066%2048C76%2065%2056%2072%2048%2054Z%22%2F%3E%3Cpath%20d%3D%22M122%2053C101%2047%20104%2032%20116%2036C112%2019%20131%2018%20131%2035C148%2026%20154%2043%20137%2049C142%2063%20126%2066%20122%2053Z%22%2F%3E%3Cpath%20d%3D%22M151%20119C136%20113%20139%20102%20148%20105C146%2091%20160%2092%20160%20104C174%2098%20178%20111%20164%20115C169%20127%20155%20130%20151%20119Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23b49a69%22%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2245%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%2245%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22156%22%20cy%3D%22112%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
     --serif: "Cormorant Garamond", Georgia, serif;
 }
@@ -1189,4 +1199,124 @@ footer:before {
 }
 .hero:after,.card h2:after,footer:before {
   display: none !important;
+}
+
+/* Radio elrejtése */
+.choice-group input[type="radio"] {
+    display: none;
+}
+
+.choice-group {
+    display: flex;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.choice-btn {
+    padding: 12px 28px;
+    border-radius: 999px;
+    border: 2px solid #ddd;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all .25s ease;
+    background: white;
+    user-select: none;
+}
+
+.choice-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+
+#igen:checked + .choice-btn {
+    background: #4CAF50;
+    color: white;
+    border-color: #4CAF50;
+}
+
+#nem:checked + .choice-btn {
+    background: #e74c3c;
+    color: white;
+    border-color: #e74c3c;
+}
+
+.hidden {
+    display: none;
+}
+
+#alwaysVisible,
+#yesFields {
+    margin-top: 1rem;
+}
+
+input[type="text"],
+input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    margin: .5rem 0 1rem;
+    border: 1px solid #c8ae7d;
+    border-radius: 8px;
+    box-sizing: border-box;
+    background-color: #252c26;
+  color: white
+}
+
+button[type="submit"] {
+  display: none;
+    margin-top: 1rem;
+    padding: 12px 30px;
+    background: #222;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  font-weight: 600;
+}
+
+button[type="submit"]:hover {
+    background: #000;
+}
+
+.choice-group input[type="radio"] {
+    display: none;
+}
+
+.choice-group {
+    display: flex;
+    gap: 16px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+}
+
+.choice-btn {
+    padding: 16px 30px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid #252c26;
+    background: #252c26;
+    transition: all .3s ease;
+    user-select: none;
+}
+
+.choice-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,.1);
+}
+
+#igen:checked + .choice-btn {
+    background: #863752;
+    border-color: #863752;
+    color: white;
+}
+
+#nem:checked + .choice-btn {
+    background: #808080;
+    border-color: #808080;
+    color: white;
+}
+
+#theme {
+  display: none;
 }
