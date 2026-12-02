@@ -13,34 +13,10 @@ var $littleHeart8 = $("#little-heart8");
 var $littleHeart9 = $("#little-heart9");
 var $littleHeart10 = $("#little-heart10");
 
-var $heartArray = [
-    $littleHeart1,
-    $littleHeart2,
-    $littleHeart3,
-    $littleHeart4,
-    $littleHeart5,
-    $littleHeart6,
-    $littleHeart7,
-    $littleHeart8,
-    $littleHeart9,
-    $littleHeart10
-];
-
-var $headingText = $('.heading');
-var $love = $('.love');
-var $loveContainer =
-    $(".love-container");
-
-var $headingContainer =
-    $(".heading-container");
-
 var heartbeatTimeline;
 
-
-
-TweenMax.to(
+TweenMax.set(
     $heart,
-    1,
     {
         autoAlpha:1
     }
@@ -62,18 +38,20 @@ startSequence();
 
 
 
-
 function startSequence(){
 
     var master =
         new TimelineMax();
 
-    // 3 teljes szívdobbanás
-    // (0.15 + 0.25 + 0.15 + 1 = 1.55 mp)
+
+
+    // 2 teljes szívciklus
+    // (0.15 + 0.25 + 0.15 + 1)
+    // = 1.55 mp
 
     master.to(
         {},
-        4.65,
+        1.55,
         {}
     );
 
@@ -151,120 +129,52 @@ function startSequence(){
 
 
 
-    master
+    // várunk amíg a leghosszabb
+    // kis szív animáció lefut
 
-        .to(
-            $loveContainer,
-            1,
-            {
-                autoAlpha:1
-            }
-        )
-
-        .fromTo(
-            $love,
-            1,
-            {
-                autoAlpha:1
-            },
-            {
-                autoAlpha:0
-            },
-            "+=1"
-        )
-
-        .set(
-            $headingContainer,
-            {
-                autoAlpha:1
-            }
-        )
-
-        .set(
-            $headingText,
-            {
-                autoAlpha:0
-            }
-        )
-
-        .set(
-            $headingText.chars,
-            {
-                autoAlpha:0,
-                rotationY:180
-            }
-        )
-
-        .staggerTo(
-            $headingText.chars,
-            0.8,
-            {
-                autoAlpha:1,
-                rotationY:0
-            },
-            0.1
-        )
-
-        .staggerTo(
-            $headingText.chars,
-            0.8,
-            {
-                autoAlpha:0,
-                rotationY:120
-            },
-            0.1,
-            "+=1"
-        )
-
-        .set(
-            $loveContainer,
-            {
-                autoAlpha:0
-            }
-        )
-
-        .set(
-            $headingContainer,
-            {
-                autoAlpha:0
-            }
-        )
+    master.to(
+        {},
+        7.5,
+        {}
+    );
 
 
 
-        // leállítjuk a végtelen dobogást
+    // szívdobogás leáll
 
-        .add(function(){
+    master.add(function(){
 
-            heartbeatTimeline.kill();
+        heartbeatTimeline.kill();
 
-        })
-
-
-
-        // végső nagyítás
-
-        .to(
-            $heart,
-            2,
-            {
-                scale:50,
-                ease:Power2.easeInOut
-            }
-        )
+    });
 
 
 
-        // átirányítás
+    // végső nagyítás
 
-        .add(function(){
+    master.to(
+        $heart,
+        2,
+        {
+            scale:150,
+            ease:Power3.easeInOut
+        }
+    );
 
-            window.location.href =
-                "./info/";
 
-        });
+
+    // átirányítás
+
+    master.add(function(){
+
+        window.location.href =
+            "./info/";
+
+    });
 
 }
+
+
 
 function littleHeart(
     variable,
