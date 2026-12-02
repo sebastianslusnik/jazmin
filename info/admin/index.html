@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Esküvő Admin</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+    padding:15px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+  color: #222
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.stat{
+    background:white;
+    border-radius:12px;
+    padding:15px;
+    text-align:center;
+    cursor:pointer;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    transition:.2s;
+}
+
+.stat:hover{
+    transform:translateY(-2px);
+}
+
+.stat.active{
+    background:#222;
+    color:white;
+}
+
+.stat strong{
+    display:block;
+    margin-top:5px;
+    font-size:20px;
+}
+
+.toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.toolbar input,
+.toolbar select{
+
+    flex:1;
+    min-width:160px;
+
+    padding:12px;
+    border-radius:10px;
+
+    border:1px solid #ddd;
+}
+
+.table-wrapper{
+    background:white;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#222;
+    color:white;
+    padding:12px;
+}
+
+td{
+    padding:12px;
+    border-bottom:1px solid #eee;
+}
+
+.yes{
+    color:#28a745;
+    font-weight:bold;
+}
+
+.no{
+    color:#dc3545;
+    font-weight:bold;
+}
+
+.mobile-list{
+    display:none;
+}
+
+.mobile-card{
+    background:white;
+    border-radius:12px;
+    margin-bottom:10px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+.mobile-header{
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+}
+
+.mobile-body{
+    display:none;
+    border-top:1px solid #eee;
+    padding:15px;
+}
+
+.mobile-card.open .mobile-body{
+    display:block;
+}
+
+.mobile-row{
+    margin-bottom:8px;
+}
+
+@media(max-width:768px){
+
+    .table-wrapper{
+        display:none;
+    }
+
+    .mobile-list{
+        display:block;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="stats">
+
+    <div class="stat active" data-filter="ALL">
+        Összes válasz
+        <strong id="totalResponses">0</strong>
+    </div>
+
+    <div class="stat" data-filter="GUESTS">
+        Várható vendégek
+        <strong id="totalGuests">0</strong>
+    </div>
+
+    <div class="stat" data-filter="IGEN">
+        ❤️ IGEN
+        <strong id="totalYes">0</strong>
+    </div>
+
+    <div class="stat" data-filter="NEM">
+        💔 NEM
+        <strong id="totalNo">0</strong>
+    </div>
+
+</div>
+
+<div class="toolbar">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Keresés..."
+    >
+
+    <select id="statusFilter">
+        <option value="">Szűrés</option>
+        <option value="IGEN">Csak IGEN</option>
+        <option value="NEM">Csak NEM</option>
+    </select>
+
+    <select id="sortSelect">
+        <option value="nameAsc">Név A-Z</option>
+        <option value="nameDesc">Név Z-A</option>
+        <option value="guestDesc">Vendégszám ↓</option>
+        <option value="guestAsc">Vendégszám ↑</option>
+        <option value="status">Státusz</option>
+    </select>
+
+</div>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>Név</th>
+<th>Státusz</th>
+<th>Vendégek</th>
+<th>Kivel érkezik</th>
+<th>Allergia</th>
+</tr>
+</thead>
+
+<tbody id="desktopBody"></tbody>
+
+</table>
+
+</div>
+
+<div class="mobile-list" id="mobileList"></div>
+
+<script>
+
+const BIN_ID = "69844befae596e708f12c39b";
+
+const MASTER_KEY =
+"$2a$10$LitFnKme7gkjI/1sQi1GZOqoCXWxUPTCLAKFCjRfR5WccGOzO/hx6";
+
+let data = [];
+let statFilter = "ALL";
+
+async function loadData() {
+
+    try {
+
+        const response = await fetch(
+            `https://api.jsonbin.io/v3/b/${BIN_ID}/latest`,
+            {
+                headers: {
+                    "X-Master-Key": MASTER_KEY
+                }
+            }
+        );
+
+        const json = await response.json();
+
+        data = json.record || [];
+
+        updateStats();
+        render();
+
+    } catch (err) {
+
+        console.error(
+            "JSONBin hiba:",
+            err
+        );
+
+    }
+
+}
+
+
+
+function updateStats() {
+
+    const yes =
+        data.filter(
+            item =>
+                item.vacsora === "IGEN"
+        );
+
+    const no =
+        data.filter(
+            item =>
+                item.vacsora === "NEM"
+        );
+
+    let guests = 0;
+
+    yes.forEach(item => {
+
+        guests += Number(
+            item.number || 0
+        );
+
+    });
+
+    document.getElementById(
+        "totalResponses"
+    ).textContent =
+        data.length;
+
+    document.getElementById(
+        "totalGuests"
+    ).textContent =
+        guests;
+
+    document.getElementById(
+        "totalYes"
+    ).textContent =
+        yes.length;
+
+    document.getElementById(
+        "totalNo"
+    ).textContent =
+        no.length;
+
+}
+
+
+
+function render() {
+
+    let rows = [...data];
+
+    const search =
+        document
+            .getElementById(
+                "searchInput"
+            )
+            .value
+            .toLowerCase();
+
+    const statusFilter =
+        document
+            .getElementById(
+                "statusFilter"
+            )
+            .value;
+
+    rows = rows.filter(row => {
+
+        const searchMatch =
+            JSON.stringify(row)
+            .toLowerCase()
+            .includes(search);
+
+        if (!searchMatch) {
+            return false;
+        }
+
+        if (
+            statusFilter &&
+            row.vacsora !== statusFilter
+        ) {
+            return false;
+        }
+
+        if (
+            statFilter === "IGEN" &&
+            row.vacsora !== "IGEN"
+        ) {
+            return false;
+        }
+
+        if (
+            statFilter === "NEM" &&
+            row.vacsora !== "NEM"
+        ) {
+            return false;
+        }
+
+        if (
+            statFilter === "GUESTS"
+        ) {
+
+            if (
+                row.vacsora !== "IGEN"
+            ) {
+                return false;
+            }
+
+            if (
+                Number(
+                    row.number || 0
+                ) <= 0
+            ) {
+                return false;
+            }
+
+        }
+
+        return true;
+
+    });
+
+
+
+    if (
+        statFilter === "GUESTS"
+    ) {
+
+        rows.sort((a, b) =>
+            Number(
+                b.number || 0
+            ) -
+            Number(
+                a.number || 0
+            )
+        );
+
+    } else {
+
+        const sort =
+            document
+                .getElementById(
+                    "sortSelect"
+                )
+                .value;
+
+        switch (sort) {
+
+            case "nameAsc":
+
+                rows.sort((a, b) =>
+                    (a.name || "")
+                    .localeCompare(
+                        b.name || "",
+                        "hu"
+                    )
+                );
+
+                break;
+
+            case "nameDesc":
+
+                rows.sort((a, b) =>
+                    (b.name || "")
+                    .localeCompare(
+                        a.name || "",
+                        "hu"
+                    )
+                );
+
+                break;
+
+            case "guestAsc":
+
+                rows.sort((a, b) =>
+                    Number(
+                        a.number || 0
+                    ) -
+                    Number(
+                        b.number || 0
+                    )
+                );
+
+                break;
+
+            case "guestDesc":
+
+                rows.sort((a, b) =>
+                    Number(
+                        b.number || 0
+                    ) -
+                    Number(
+                        a.number || 0
+                    )
+                );
+
+                break;
+
+            case "status":
+
+                rows.sort((a, b) =>
+                    (a.vacsora || "")
+                    .localeCompare(
+                        b.vacsora || "",
+                        "hu"
+                    )
+                );
+
+                break;
+        }
+
+    }
+
+    renderDesktop(rows);
+    renderMobile(rows);
+
+}
+
+
+
+function renderDesktop(rows) {
+
+    const body =
+        document.getElementById(
+            "desktopBody"
+        );
+
+    body.innerHTML = "";
+
+    rows.forEach(row => {
+
+        body.innerHTML += `
+
+        <tr>
+
+            <td>
+                ${row.name || "-"}
+            </td>
+
+            <td class="${
+                row.vacsora === "IGEN"
+                    ? "yes"
+                    : "no"
+            }">
+
+                ${
+                    row.vacsora === "IGEN"
+                        ? "❤️ IGEN"
+                        : "💔 NEM"
+                }
+
+            </td>
+
+            <td>
+                ${row.number || "-"}
+            </td>
+
+            <td>
+                ${row.who || "-"}
+            </td>
+
+            <td>
+                ${row.allergia || "-"}
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+}
+
+
+
+function renderMobile(rows) {
+
+    const mobile =
+        document.getElementById(
+            "mobileList"
+        );
+
+    mobile.innerHTML = "";
+
+    rows.forEach(row => {
+
+        mobile.innerHTML += `
+
+        <div
+            class="mobile-card"
+            data-status="${
+                row.vacsora || ""
+            }"
+        >
+
+            <div class="mobile-header">
+
+                <span>
+                    ${
+                        row.name || "-"
+                    }
+                </span>
+
+                <span class="${
+                    row.vacsora === "IGEN"
+                        ? "yes"
+                        : "no"
+                }">
+
+                    ${
+                        row.vacsora === "IGEN"
+                            ? "❤️ IGEN"
+                            : "💔 NEM"
+                    }
+
+                </span>
+
+            </div>
+
+            ${
+                row.vacsora === "IGEN"
+                    ? `
+                <div class="mobile-body">
+
+                    <div class="mobile-row">
+                        <strong>Vendégek:</strong>
+                        ${row.number || "-"}
+                    </div>
+
+                    <div class="mobile-row">
+                        <strong>Kivel:</strong>
+                        ${row.who || "-"}
+                    </div>
+
+                    <div class="mobile-row">
+                        <strong>Allergia:</strong>
+                        ${row.allergia || "-"}
+                    </div>
+
+                </div>
+                `
+                    : ""
+            }
+
+        </div>
+
+        `;
+
+    });
+
+
+
+    document
+        .querySelectorAll(
+            ".mobile-card"
+        )
+        .forEach(card => {
+
+            if (
+                card.dataset.status === "IGEN"
+            ) {
+
+                card.addEventListener(
+                    "click",
+                    () => {
+
+                        card.classList.toggle(
+                            "open"
+                        );
+
+                    }
+                );
+
+            }
+
+        });
+
+}
+
+
+
+document
+    .getElementById(
+        "searchInput"
+    )
+    .addEventListener(
+        "input",
+        render
+    );
+
+
+
+document
+    .getElementById(
+        "statusFilter"
+    )
+    .addEventListener(
+        "change",
+        render
+    );
+
+
+
+document
+    .getElementById(
+        "sortSelect"
+    )
+    .addEventListener(
+        "change",
+        render
+    );
+
+
+
+document
+    .querySelectorAll(
+        ".stat"
+    )
+    .forEach(stat => {
+
+        stat.addEventListener(
+            "click",
+            () => {
+
+                document
+                    .querySelectorAll(
+                        ".stat"
+                    )
+                    .forEach(s =>
+                        s.classList.remove(
+                            "active"
+                        )
+                    );
+
+                stat.classList.add(
+                    "active"
+                );
+
+                statFilter =
+                    stat.dataset.filter;
+
+                render();
+
+            }
+        );
+
+    });
+
+
+
+loadData();
+
+
+
+setInterval(
+    loadData,
+    30000
+);
+
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
