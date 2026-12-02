@@ -26,14 +26,7 @@ var $heartArray = [
     $littleHeart10
 ];
 
-var $headingText =
-    new SplitText(
-        ".heading",
-        {
-            type:"chars"
-        }
-    );
-
+var $headingText = $('.heading');
 var $love = $('.love');
 var $loveContainer =
     $(".love-container");
